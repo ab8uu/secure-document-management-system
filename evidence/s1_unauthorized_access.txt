@@ -1,0 +1,12 @@
+SCENARIO 1 - Unauthorized document access
+Threat: a logged-in user reads a document they were never given. Asset: document confidentiality.
+alice uploaded alice_secret.txt -> id a9376418-7742-41b9-87c6-4a5e351b02ad
+bob GET /documents/a9376418-7742-41b9-87c6-4a5e351b02ad -> HTTP 404; secret in body: False
+bob GET /documents/a9376418-7742-41b9-87c6-4a5e351b02ad/download -> HTTP 404; secret in body: False
+bob POST /documents/a9376418-7742-41b9-87c6-4a5e351b02ad/verify -> HTTP 404
+anonymous GET download -> HTTP 302 redirect to /login?next=/documents/a9376418-7742-41b9-87c6-4a5e351b02ad/download
+alice (owner) GET download -> HTTP 200; content matches: True
+  audit #4: user=bob action=doc_read outcome=denied reason=no grant
+  audit #5: user=bob action=doc_read outcome=denied reason=no grant
+  audit #6: user=bob action=doc_read outcome=denied reason=no grant
+RESULT: PASS - every attempt denied server-side with 404 and recorded in the audit log.

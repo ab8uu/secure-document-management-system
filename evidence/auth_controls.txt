@@ -1,0 +1,5 @@
+EXTRA - authentication controls
+5 wrong passwords then the correct one -> HTTP 401 (locked out)
+unknown user gives the same message as wrong password: True
+stored password hash format: argon2id params m=65536,t=3,p=4
+passwords present in audit log: False

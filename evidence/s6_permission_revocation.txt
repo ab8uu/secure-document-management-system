@@ -1,0 +1,20 @@
+SCENARIO 6 - Access after revocation
+Threat: a former collaborator keeps reading a document. Asset: document confidentiality.
+after share: bob download -> 200  (bob now has a local copy - cannot be recalled)
+bob (malicious) also extracted the document key: 81f81a20f0379965...
+
+alice revokes bob (plain revoke) -> 302
+bob GET /documents/da55dbf4-a3b9-4757-97e3-fe470feb458f -> HTTP 404
+bob GET /documents/da55dbf4-a3b9-4757-97e3-fe470feb458f/download -> HTTP 404
+limitation: with storage access + stolen DEK, plain revoke still lets bob decrypt: True
+
+alice re-shares, then 'Revoke & rotate key' -> 302
+stolen DEK decrypts the re-encrypted document: False
+alice (owner) still reads it after rotation: True
+key epoch now: 2
+
+Expiring grant:
+share already expired -> bob download HTTP 404
+
+LIMITATION: bob's earlier downloaded copy (51 bytes) remains on his machine; no server-side control can recall it. Mitigations: viewer-only in-browser rendering, watermarking, short expiry, and legal/DLP controls.
+RESULT: PASS - revocation takes effect on the next request; rotation defeats previously stolen keys.

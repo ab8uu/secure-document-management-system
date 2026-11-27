@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Security alerts</h1>
+  {% if flags %}<ul class="alerts">{% for f in flags %}<li>{{ f }}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">No suspicious patterns detected.</p>{% endif %}
+</section>
+<section class="card">
+  <h1>Users</h1>
+  <p class="muted">Administrators manage accounts and investigate the audit log. They hold no document keys and
+  cannot read user documents.</p>
+  <table>
+    <thead><tr><th>User</th><th>Role</th><th>Docs owned</th><th>Failed logins</th><th>Status</th><th>Created</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.docs }}</td><td>{{ u.failed_logins }}</td>
+        <td>{% if u.disabled %}disabled{% elif u.locked_until > now %}locked{% else %}active{% endif %}</td>
+        <td>{{ u.created_at|ts }}</td>
+        <td>{% if u.id != current_user.id %}
+          {% for act in (['enable'] if u.disabled else ['disable']) + (['unlock'] if u.locked_until > now else []) %}
+          <form method="post" action="{{ url_for('main.admin_user', user_id=u.id, action=act) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="secondary small">{{ act }}</button>
+          </form>
+          {% endfor %}
+        {% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

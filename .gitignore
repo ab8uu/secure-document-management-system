@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Runtime data and secrets are generated locally and must never be committed.
+data/
+instance/
+
+# Course handout and submission artefacts
+CS3002___Information_Security.pdf
+*.docx
+*.zip

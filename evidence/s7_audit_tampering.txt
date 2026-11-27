@@ -1,0 +1,31 @@
+SCENARIO 7 - Audit log tampering
+Threat: an insider hides their actions by editing or deleting audit rows. Asset: accountability.
+baseline verification: INTACT
+bob wants to hide audit entry #5: doc_read denied
+
+(a) UPDATE through SQL
+    blocked by trigger: audit log is append-only
+(a) DELETE through SQL
+    blocked by trigger: audit log is append-only
+
+(b) attacker with full DB file access drops the triggers and edits the row
+verification after edit: TAMPERING DETECTED
+    - entry 5: contents modified (hash mismatch)
+
+(c) attacker also recomputes the SHA-256 hash (but does not have the HMAC key)
+verification after re-hash: TAMPERING DETECTED
+    - entry 5: invalid MAC (forged or re-hashed)
+    - entry 6: chain broken (prev_hash does not match previous entry)
+
+(d) attacker deletes the row entirely
+verification after delete: TAMPERING DETECTED
+    - entries 5..5 are missing (deleted)
+    - entry 6: chain broken (prev_hash does not match previous entry)
+
+(e) attacker truncates the newest entries
+verification after truncating tail: TAMPERING DETECTED
+    - log ends at entry 4 but anchor records entry 7 (newest entries removed)
+
+admin clicks 'Verify log integrity' in the UI -> HTTP 200, page shows TAMPERING DETECTED: True
+LIMITATION: detection, not prevention. An attacker who steals the HMAC key from instance/ AND the anchor could rewrite the whole log. Fix: ship entries/anchors to a separate append-only log server or WORM storage the app host cannot write.
+RESULT: PASS - every form of tampering detected.

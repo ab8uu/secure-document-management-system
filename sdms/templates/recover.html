@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Recover account{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Recover account</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Username <input name="username" required></label>
+    <label>Recovery key <input name="recovery_key" required autocomplete="off"></label>
+    <label>New password <input name="password" type="password" required minlength="10" autocomplete="new-password"></label>
+    <button>Reset password</button>
+  </form>
+</section>
+{% endblock %}

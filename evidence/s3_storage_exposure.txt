@@ -1,0 +1,22 @@
+SCENARIO 3 - Storage exposure
+Threat: attacker copies the blob directory AND the database file. Asset: document confidentiality.
+
+-- What the attacker sees in blob storage --
+file 8a9eaee161f145ae9e4f603cf9587a0b  size=1048  first 32 bytes=1412297261a43168dd235f31ac0ba5e189a2dedb32a4e15f40bb64fd7ecaa6b5
+plaintext marker found in any blob: False; original filename found in blob names: False
+
+-- What the attacker sees in the database --
+versions.name_ct (encrypted filename) = 3ad02381d0fc6c4410b94485969c14b69d4381990b07b036...
+grants.wrapped_dek (DEK wrapped to alice's X25519 key) = b461715ba52e195ddc7c146c99feebd47d9bc7f971bb85a3...
+users.password_hash = $argon2id$v=19$m=65536,t=3,p=4$qOKjxLkFf...  (Argon2id, salted)
+users.sealed_keys = 5209f87d24c6bab68f0d4ef322f0c2b68c04be6af8910fc8...  (private keys under password-derived KEK)
+plaintext or filename anywhere in the full SQL dump: False
+
+-- Attacker tries to decrypt with a guessed key --
+AES-256-GCM decryption with random key succeeded: False
+
+CAN be learned: number of documents and versions, ciphertext sizes (~ plaintext size + 28 bytes),
+  timestamps, which user ids own/share which document ids, roles, usernames, the audit trail.
+CANNOT be learned: document contents, original filenames, DEKs, users' private keys,
+  passwords (only offline Argon2id guessing, ~64 MiB memory per guess).
+RESULT: PASS - confidentiality holds under full storage + database compromise as long as user passwords are strong.

@@ -1,0 +1,17 @@
+SCENARIO 2 - Identifier manipulation (IDOR)
+Threat: user edits the document id in a URL / form to reach another user's document.
+alice doc = 45f557ec-79dd-4bea-9bc7-01d886cbe4b9
+bob doc   = 1c405442-56ed-4854-9fa5-5f2310856c24
+bob downloads HIS doc       GET /documents/1c405442-56ed-4854-9fa5-5f2310856c24/download -> 200
+bob GET  /documents/45f557ec-79dd-4bea-9bc7-01d886cbe4b9 -> HTTP 404
+bob GET  /documents/45f557ec-79dd-4bea-9bc7-01d886cbe4b9/download -> HTTP 404
+bob GET  /documents/45f557ec-79dd-4bea-9bc7-01d886cbe4b9/download?version=1 -> HTTP 404
+bob POST /documents/45f557ec-79dd-4bea-9bc7-01d886cbe4b9/versions -> HTTP 404
+bob POST /documents/45f557ec-79dd-4bea-9bc7-01d886cbe4b9/share -> HTTP 404
+bob POST /documents/45f557ec-79dd-4bea-9bc7-01d886cbe4b9/delete -> HTTP 404
+bob GET  /documents/00000000-0000-0000-0000-000000000000 -> HTTP 404
+bob GET  /documents/' OR '1'='1 -> HTTP 404
+Note: a real id and a non-existent id both return 404, so ids cannot be enumerated.
+alice's document still intact and still has 1 version: True
+denied attempts logged: 8
+RESULT: PASS - authorization is checked against the grants table on every request, not inferred from the id or the UI.

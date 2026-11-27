@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Recovery key{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Account created: {{ username }}</h1>
+  <p><strong>Save this recovery key now. It is shown only once.</strong></p>
+  <p class="key">{{ recovery_key }}</p>
+  <p class="muted">If you forget your password, this key is the only way to regain access to your documents.
+  The server does not keep a copy, so administrators cannot recover your files for you.</p>
+  <a class="button" href="{{ url_for('main.login') }}">Continue to log in</a>
+</section>
+{% endblock %}

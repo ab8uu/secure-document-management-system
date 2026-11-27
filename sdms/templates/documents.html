@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}My documents{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Upload a document</h1>
+  <form method="post" action="{{ url_for('main.upload') }}" enctype="multipart/form-data" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="file" name="file" required>
+    <button>Encrypt &amp; upload</button>
+  </form>
+  <p class="muted">Max 10 MB. Encrypted with AES-256-GCM under a key unique to this document, and signed with your Ed25519 key.</p>
+</section>
+<section class="card">
+  <h1>Documents you can access</h1>
+  {% if docs %}
+  <table>
+    <thead><tr><th>Name</th><th>Your role</th><th>Owner</th><th>Version</th><th>Size</th><th>Created</th><th>Access expires</th></tr></thead>
+    <tbody>
+    {% for d in docs %}
+      <tr>
+        <td><a href="{{ url_for('main.document', doc_id=d.id) }}">{{ d.name }}</a></td>
+        <td><span class="badge {{ d.role }}">{{ d.role }}</span></td>
+        <td>{{ d.owner }}</td><td>v{{ d.version }}</td><td>{{ d.size }} B</td>
+        <td>{{ d.created|ts }}</td><td>{{ d.expires|ts if d.expires else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">No documents yet.</p>{% endif %}
+</section>
+{% endblock %}

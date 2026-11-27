@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Audit log</h1>
+  <form method="post" action="{{ url_for('main.admin_audit_verify') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button>Verify log integrity</button>
+  </form>
+  {% if problems is not none %}
+    {% if problems %}
+      <div class="flash error"><strong>TAMPERING DETECTED</strong><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    {% else %}
+      <div class="flash ok">Audit log intact: hash chain, HMACs and anchor all verified.</div>
+    {% endif %}
+  {% endif %}
+  <form method="get" class="row">
+    <input name="actor_name" placeholder="user" value="{{ args.get('actor_name', '') }}">
+    <input name="action" placeholder="action e.g. doc_download" value="{{ args.get('action', '') }}">
+    <select name="outcome">
+      <option value="">any outcome</option>
+      {% for o in ['success', 'failure', 'denied', 'detected'] %}
+      <option value="{{ o }}" {% if args.get('outcome') == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+    </select>
+    <input name="doc_id" placeholder="document id" value="{{ args.get('doc_id', '') }}">
+    <button class="secondary">Filter</button>
+  </form>
+  <table class="audit">
+    <thead><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Outcome</th><th>Document</th><th>Target</th><th>IP</th><th>Details</th><th>Hash</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ r.outcome }}"><td>{{ r.seq }}</td><td>{{ r.ts|ts }}</td><td>{{ r.actor_name or '—' }}</td>
+        <td>{{ r.action }}</td><td>{{ r.outcome }}</td><td><code>{{ (r.doc_id or '')[:8] }}</code></td>
+        <td>{{ r.target_user or '' }}</td><td>{{ r.ip or '' }}</td><td>{{ r.details or '' }}</td>
+        <td><code>{{ r.entry_hash[:10] }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

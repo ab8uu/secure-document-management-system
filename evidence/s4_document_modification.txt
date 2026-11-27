@@ -1,0 +1,17 @@
+SCENARIO 4 - Document modified outside the application
+Threat: someone with file-system access alters stored data. Asset: document integrity.
+before tampering, verify -> intact
+
+(a) attacker flips one byte in the ciphertext file
+alice download -> HTTP 409; served tampered content: False
+verify -> FAILED: stored file hash differs; AES-GCM authentication tag invalid
+
+(b) attacker swaps in the ciphertext of a different document (substitution attack)
+download -> HTTP 409 (also fixed up the hash in the DB, still detected via GCM AAD binding)
+
+(c) attacker replaces the uploader's signature in the DB
+download -> HTTP 409
+  audit #6: integrity_failure detected - v1: stored file hash differs from recorded hash; AES-GCM authentication tag invalid (ciphertext modified or substituted)
+  audit #9: integrity_failure detected - v1: AES-GCM authentication tag invalid (ciphertext modified or substituted)
+  audit #10: integrity_failure detected - v1: uploader's Ed25519 signature does not match content
+RESULT: PASS - every modification detected; tampered content is never served; events audited.

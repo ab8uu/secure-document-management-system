@@ -1,0 +1,20 @@
+SCENARIO 5 - Privilege misuse
+Threat: a user performs an operation beyond their role. Asset: integrity of documents and policy.
+alice shared policy.txt: bob=viewer, carol=editor
+bob (viewer) download -> 200   [allowed]
+bob (viewer) upload new version   -> HTTP 404
+bob (viewer) re-share to mallory  -> HTTP 404
+bob (viewer) delete               -> HTTP 404
+carol (editor) upload new version -> HTTP 302   [allowed]
+carol (editor) share to mallory   -> HTTP 404
+carol (editor) revoke bob         -> HTTP 404
+carol (editor) delete             -> HTTP 404
+bob (user) GET /admin -> HTTP 403
+bob (user) GET /admin/audit -> HTTP 403
+bob (user) POST /admin/users/<id>/disable -> HTTP 403
+
+Admin is NOT automatically a document reader (least privilege / separation of duties):
+admin GET download of alice's document -> HTTP 404
+request without CSRF token -> HTTP 400
+denied events in audit log: 11
+RESULT: PASS - role checks enforced server-side for every operation.
